@@ -85,3 +85,23 @@ export function isIOS(): boolean {
   if (typeof navigator === "undefined") return false;
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
+
+/**
+ * Tab-audio capture via getDisplayMedia only works in Chromium browsers
+ * (Chrome, Edge, Brave, Arc, Opera, Vivaldi). Firefox and its forks (Zen,
+ * LibreWolf, Floorp) and Safari can share the screen but never its audio.
+ */
+export function detectCaptureBrowser(): { canShareTabAudio: boolean; name: string } {
+  if (typeof navigator === "undefined") return { canShareTabAudio: true, name: "" };
+  const ua = navigator.userAgent;
+  const brands = (navigator as Navigator & { userAgentData?: { brands?: { brand: string }[] } }).userAgentData?.brands;
+  if (brands?.some((b) => /Chromium|Google Chrome|Microsoft Edge/.test(b.brand))) return { canShareTabAudio: true, name: "" };
+  if (/Zen\//i.test(ua)) return { canShareTabAudio: false, name: "Zen" };
+  if (/Firefox\//.test(ua)) return { canShareTabAudio: false, name: "Firefox-based browsers (Firefox, Zen, …)" };
+  if (/Safari\//.test(ua) && !/Chrome\/|CriOS|Edg\//.test(ua)) return { canShareTabAudio: false, name: "Safari" };
+  return { canShareTabAudio: /Chrome\//.test(ua), name: "" };
+}
+
+export const UNSUPPORTED_CAPTURE_MESSAGE = (name: string) =>
+  `${name || "This browser"} can share your screen but not its audio, so SyncEar can't capture Netflix here. ` +
+  `Open this page in Google Chrome (or Edge, Brave, Arc) on your Mac and play Netflix in that browser.`;

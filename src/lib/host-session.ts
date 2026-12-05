@@ -16,7 +16,7 @@ import {
 } from "./signaling";
 import { collectStats, EMPTY_STATS, type LinkStats, type StatsCursor } from "./stats";
 import { startSyncSource, type SyncTestSource } from "./synctest";
-import { generateRoomCode, humanError } from "./ui";
+import { detectCaptureBrowser, generateRoomCode, humanError, UNSUPPORTED_CAPTURE_MESSAGE } from "./ui";
 
 export type ListenerState = "waiting" | "calling" | "connecting" | "connected" | "failed";
 
@@ -336,9 +336,14 @@ export class HostSession {
       stream = await navigator.mediaDevices.getDisplayMedia(options);
     } catch (e) {
       const cancelled = e instanceof DOMException && e.name === "NotAllowedError";
+      const browser = detectCaptureBrowser();
       this.emit({
         phase: this.peer ? "ready" : "connecting",
-        error: cancelled ? "Sharing was cancelled. Click Start sharing to try again." : humanError(e, "Couldn't start sharing"),
+        error: cancelled
+          ? "Sharing was cancelled. Click Start sharing to try again."
+          : !browser.canShareTabAudio
+            ? UNSUPPORTED_CAPTURE_MESSAGE(browser.name) // e.g. Firefox/Zen throw NotFoundError when audio is requested
+            : humanError(e, "Couldn't start sharing"),
       });
       return;
     }

@@ -39,6 +39,8 @@ Stream a Chrome tab's audio (e.g. Netflix) from your Mac to 2–3 iPhones on the
 
 ## Troubleshooting
 
+**"No capturable source was found" / sharing fails in Zen, Firefox or Safari.** Only Chromium browsers (Chrome, Edge, Brave, Arc, Opera, Vivaldi) can capture a tab's audio. Firefox, Firefox forks such as Zen, and Safari can share the screen but never its sound. Firefox even fails with this error as soon as audio is requested. The host page detects these browsers and shows a warning. Open the host page in Chrome, and play Netflix in Chrome too, because only a tab in the same browser can be captured.
+
 **"No audio was shared" / no audio track.** Chrome only captures audio from a **tab** (or the entire screen on some systems), not a window. In the picker choose **Chrome Tab**, select the Netflix tab, and switch on **"Also share tab audio"** at the bottom‑left. Click **Try again**.
 
 **Netflix plays on the Mac but the phones are silent.**

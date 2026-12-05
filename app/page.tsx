@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import { HostSession, settingsLabel, type HostSnapshot, type ListenerInfo } from "@/lib/host-session";
 import type { AudioSettings } from "@/lib/config";
 import { flash } from "@/lib/synctest";
-import { copyText, formatMs, formatNum } from "@/lib/ui";
+import { copyText, detectCaptureBrowser, formatMs, formatNum, UNSUPPORTED_CAPTURE_MESSAGE } from "@/lib/ui";
 
 const EMPTY_UNSUB = () => () => undefined;
 
@@ -24,11 +24,14 @@ export default function HostPage() {
   const [debug, setDebug] = useState(false);
   const [copied, setCopied] = useState(false);
   const [listenUrl, setListenUrl] = useState("");
+  const [unsupported, setUnsupported] = useState<string | null>(null);
   const qrRef = useRef<HTMLCanvasElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setDebug(new URLSearchParams(window.location.search).get("debug") === "1");
+    const browser = detectCaptureBrowser();
+    if (!browser.canShareTabAudio) setUnsupported(UNSUPPORTED_CAPTURE_MESSAGE(browser.name));
     const s = new HostSession();
     s.onFlash(() => flash(flashRef.current));
     setSession(s);
@@ -84,13 +87,19 @@ export default function HostPage() {
 
       {/* ---------- share controls ---------- */}
       <section className="card stack">
-        {!sharing && (
+        {unsupported && !sharing && (
+          <div className="warn">
+            <b>Audio sharing isn&apos;t available in this browser.</b> {unsupported} The Sync test below still works here.
+          </div>
+        )}
+
+        {!sharing && !unsupported && (
           <div className="hint">
             Pick the <b>Chrome Tab</b> with Netflix and make sure <b>&ldquo;Also share tab audio&rdquo;</b> is ON.
           </div>
         )}
 
-        {snap.error && <div className="error">{snap.error}</div>}
+        {snap.error && snap.error !== unsupported && <div className="error">{snap.error}</div>}
 
         {snap.noAudio && (
           <div className="error stack">
