@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import ListenClient from "./ListenClient";
 
-export const metadata = { title: "SyncEar · Listen" };
+export const metadata = { title: "EarSync · Listen" };
 
 export default function ListenPage() {
   // useSearchParams() in a statically exported page must sit under Suspense.

@@ -144,7 +144,7 @@ export class HostSession {
         return;
       }
     }
-    this.emit({ error: "Couldn't get a free room code. Close other SyncEar tabs and reload." });
+    this.emit({ error: "Couldn't get a free room code. Close other EarSync tabs and reload." });
   }
 
   private scheduleReinit() {

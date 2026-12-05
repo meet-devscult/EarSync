@@ -1,12 +1,15 @@
 {
-  "name": "syncear",
-  "version": "0.1.0",
+  "name": "earsync",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "npx serve out",
-    "test": "vitest run"
+    "test": "vitest run",
+    "electron:build": "tsc -p electron",
+    "electron:dev": "npm run electron:build && electron .",
+    "electron:dist": "npm run electron:build && electron-builder --mac --universal"
   },
   "dependencies": {
     "next": "^16.5.0",
@@ -20,7 +23,48 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
+  },
+  "main": "electron/dist/electron/main.js",
+  "productName": "EarSync",
+  "description": "Stream your computer audio to iPhones on the same Wi-Fi.",
+  "author": "The Devs Cult",
+  "build": {
+    "appId": "com.thedevscult.earsync",
+    "productName": "EarSync",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/dist/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "EarSync.${ext}",
+      "identity": null,
+      "extendInfo": {
+        "NSAudioCaptureUsageDescription": "EarSync streams the sound playing on this Mac to your iPhones.",
+        "NSLocalNetworkUsageDescription": "EarSync connects directly to iPhones on your Wi-Fi to stream audio with low latency."
+      }
+    },
+    "dmg": {
+      "title": "EarSync"
+    },
+    "afterSign": "build/adhoc-sign.cjs"
   }
 }

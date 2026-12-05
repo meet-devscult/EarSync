@@ -5,8 +5,8 @@
   --line: #262c39;
   --text: #e8ebf1;
   --muted: #8b93a5;
-  --accent: #4f8cff;
-  --accent-2: #3a74e6;
+  --accent: #6a5cff;
+  --accent-2: #5848e8;
   --ok: #3ccf8e;
   --warn: #f4b740;
   --bad: #ff5c6c;
@@ -29,6 +29,10 @@ body {
 main { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
 
 h1 { font-size: 22px; margin: 4px 0 0; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; }
+.brand img { display: block; height: 30px; width: auto; }
+.brand-name { font-weight: 700; letter-spacing: -0.02em; }
+.brand-sync { background: linear-gradient(90deg, #a259ff, #4facfe); -webkit-background-clip: text; background-clip: text; color: transparent; }
 h1 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); display: inline-block; }
 h1 .dot.on { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
 h2 { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 10px; }
@@ -49,8 +53,10 @@ button, .btn {
 }
 button:hover { border-color: #3a4256; }
 button:disabled { opacity: 0.5; cursor: default; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-button.primary:hover { background: var(--accent-2); }
+button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover, .btn.primary:hover { background: var(--accent-2); }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.app-card-icon { border-radius: 11px; display: block; }
 button.danger { color: var(--bad); }
 button.big { width: 100%; font-size: 19px; padding: 18px; min-height: 64px; border-radius: 16px; }
 button.tiny { min-height: 32px; padding: 4px 10px; font-size: 13px; }

@@ -102,6 +102,11 @@ export function detectCaptureBrowser(): { canShareTabAudio: boolean; name: strin
   return { canShareTabAudio: /Chrome\//.test(ua), name: "" };
 }
 
+/** Running inside the EarSync desktop app (Electron), which captures all system audio. */
+export function isDesktopApp(): boolean {
+  return typeof navigator !== "undefined" && /Electron\//.test(navigator.userAgent);
+}
+
 export const UNSUPPORTED_CAPTURE_MESSAGE = (name: string) =>
-  `${name || "This browser"} can share your screen but not its audio, so SyncEar can't capture Netflix here. ` +
+  `${name || "This browser"} can share your screen but not its audio, so EarSync can't capture Netflix here. ` +
   `Open this page in Google Chrome (or Edge, Brave, Arc) on your Mac and play Netflix in that browser.`;

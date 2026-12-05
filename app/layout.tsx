@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SyncEar",
-  description: "Stream a Chrome tab's audio to iPhones on the same Wi‑Fi, live.",
+  title: "EarSync",
+  description: "Stream your computer's audio to iPhones on the same Wi‑Fi, live. Use it in Chrome or download the Mac app.",
 };
 
 export const viewport: Viewport = {

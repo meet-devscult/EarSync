@@ -5,7 +5,9 @@ import QRCode from "qrcode";
 import { HostSession, settingsLabel, type HostSnapshot, type ListenerInfo } from "@/lib/host-session";
 import type { AudioSettings } from "@/lib/config";
 import { flash } from "@/lib/synctest";
-import { copyText, detectCaptureBrowser, formatMs, formatNum, UNSUPPORTED_CAPTURE_MESSAGE } from "@/lib/ui";
+import { Brand } from "./Brand";
+import { DesktopAppCard } from "./DesktopAppCard";
+import { copyText, detectCaptureBrowser, formatMs, isDesktopApp, isIOS, formatNum, UNSUPPORTED_CAPTURE_MESSAGE } from "@/lib/ui";
 
 const EMPTY_UNSUB = () => () => undefined;
 
@@ -25,11 +27,15 @@ export default function HostPage() {
   const [copied, setCopied] = useState(false);
   const [listenUrl, setListenUrl] = useState("");
   const [unsupported, setUnsupported] = useState<string | null>(null);
+  const [desktop, setDesktop] = useState(false);
+  const [phone, setPhone] = useState(false);
   const qrRef = useRef<HTMLCanvasElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setDebug(new URLSearchParams(window.location.search).get("debug") === "1");
+    setDesktop(isDesktopApp());
+    setPhone(isIOS() || /Android/i.test(navigator.userAgent));
     const browser = detectCaptureBrowser();
     if (!browser.canShareTabAudio) setUnsupported(UNSUPPORTED_CAPTURE_MESSAGE(browser.name));
     const s = new HostSession();
@@ -47,7 +53,9 @@ export default function HostPage() {
   const room = snap?.room ?? null;
   useEffect(() => {
     if (!room) return;
-    const url = `${window.location.origin}/listen?room=${room}`;
+    // The desktop app loads localhost and passes the Mac's Wi‑Fi address so phones can reach it.
+    const origin = new URLSearchParams(window.location.search).get("listenOrigin") ?? window.location.origin;
+    const url = `${origin}/listen?room=${room}`;
     setListenUrl(url);
     if (qrRef.current) {
       QRCode.toCanvas(qrRef.current, url, { width: 168, margin: 1, errorCorrectionLevel: "M" }).catch((e: unknown) =>
@@ -59,7 +67,9 @@ export default function HostPage() {
   if (!session || !snap) {
     return (
       <main>
-        <h1>SyncEar</h1>
+        <h1>
+          <Brand />
+        </h1>
         <p className="muted">Loading…</p>
       </main>
     );
@@ -77,23 +87,37 @@ export default function HostPage() {
     <main>
       <div ref={flashRef} className="flash" aria-hidden />
       <h1>
-        <span className={`dot ${sharing ? "on" : ""}`} /> SyncEar
+        <Brand />
+        <span className={`dot ${sharing ? "on" : ""}`} />
         <span className="spacer" />
         <span className={`pill ${snap.signalingOnline ? "ok" : "warn"}`}>
           {snap.signalingOnline ? "online" : "connecting…"}
         </span>
       </h1>
-      <p className="muted">Share a Chrome tab&apos;s audio to iPhones on the same Wi‑Fi, live.</p>
+      <p className="muted">
+        {desktop
+          ? "Stream everything this computer plays to iPhones on the same Wi‑Fi, live."
+          : "Share a Chrome tab's audio to iPhones on the same Wi‑Fi, live."}
+      </p>
 
       {/* ---------- share controls ---------- */}
       <section className="card stack">
         {unsupported && !sharing && (
           <div className="warn">
-            <b>Audio sharing isn&apos;t available in this browser.</b> {unsupported} The Sync test below still works here.
+            <b>Audio sharing isn&apos;t available in this browser.</b> {unsupported} Or{" "}
+            <a href="#mac-app">download the Mac app</a>, which works with any browser. The Sync test below still works
+            here.
           </div>
         )}
 
-        {!sharing && !unsupported && (
+        {!sharing && !unsupported && desktop && (
+          <div className="hint">
+            Captures <b>all sound</b> from this computer: play from Safari, Spotify or any app. Notification sounds are
+            sent too. The first time, macOS asks for permission to record audio.
+          </div>
+        )}
+
+        {!sharing && !unsupported && !desktop && (
           <div className="hint">
             Pick the <b>Chrome Tab</b> with Netflix and make sure <b>&ldquo;Also share tab audio&rdquo;</b> is ON.
           </div>
@@ -137,25 +161,29 @@ export default function HostPage() {
             {snap.syncTest
               ? "Sending a beep + flash every second instead of tab audio."
               : sharing
-                ? "Streaming tab audio."
+                ? desktop
+                  ? "Streaming system audio."
+                  : "Streaming tab audio."
                 : "Sync test works without sharing too: beep every second to measure delay."}
           </span>
         </div>
 
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={playOnMac}
-            onChange={(e) => setPlayOnMac(e.target.checked)}
-          />
-          <span>
-            Also play on Mac speakers
-            <br />
-            <span className="muted small">
-              Changing this only takes effect the next time you start sharing{sharing ? " (stop and share again)" : ""}.
+        {!desktop && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={playOnMac}
+              onChange={(e) => setPlayOnMac(e.target.checked)}
+            />
+            <span>
+              Also play on Mac speakers
+              <br />
+              <span className="muted small">
+                Changing this only takes effect the next time you start sharing{sharing ? " (stop and share again)" : ""}.
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        )}
       </section>
 
       {/* ---------- room ---------- */}
@@ -214,6 +242,12 @@ export default function HostPage() {
           iPhone&apos;s audio output.
         </p>
       </section>
+
+      {!desktop && !phone && (
+        <div id="mac-app">
+          <DesktopAppCard />
+        </div>
+      )}
 
       {debug && <DebugPanel snap={snap} onChange={(s) => session.setSettings(s)} />}
 

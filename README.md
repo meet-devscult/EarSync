@@ -1,8 +1,8 @@
-# SyncEar
+# EarSync
 
 Stream a Chrome tab's audio (e.g. Netflix) from your Mac to 2–3 iPhones on the same Wi‑Fi, live, over peer‑to‑peer WebRTC. Each person hears the movie in their own wired earphones. Nothing to install on the phones: they open a link in Safari.
 
-**Production:** _PROD_URL_
+**Production:** https://earsync-eta.vercel.app
 
 ## How to use
 
@@ -24,6 +24,43 @@ Stream a Chrome tab's audio (e.g. Netflix) from your Mac to 2–3 iPhones on the
 - Listener: name (remembered), mute, volume (desktop only, see below), live latency, Screen Wake Lock, auto‑reconnect with backoff (host restarts, Wi‑Fi blips, phone wakes up).
 - **Sync test**: the Mac beeps and flashes white every second, sending the beeps instead of tab audio; phones flash on each received beep. Film both screens with a slow‑motion camera and count frames between the flashes to measure end‑to‑end delay. It works without sharing a tab, too.
 - **Debug panel** (`/?debug=1`): switch Opus ptime (10/20 ms), bitrate (64/128/192k), FEC on/off live, and compare the average measured latency per setting.
+
+## Mac app
+
+The **EarSync for Mac** app captures **all system audio**, so you can play from Safari, Spotify or any other app, not just a Chrome tab. The website keeps working on its own (Chrome tab audio). The web-only version is tagged `v1`.
+
+**Download:** the website shows a **Download for Mac** button. It links to `EarSync.dmg` on the latest [GitHub release](https://github.com/meet-devscult/EarSync/releases/latest). macOS 14.2 or later, Apple Silicon and Intel.
+
+The app isn't notarized yet (no Apple Developer ID). On first launch macOS may block it: open **System Settings → Privacy & Security** and click **Open Anyway**. The first time you share, allow EarSync to record system audio.
+
+The installed app loads the live website (`siteUrl` in [`site.config.json`](site.config.json)), so web updates reach it without a new download. Phones join through the website's `/listen` link as usual.
+
+**Develop** (two terminals; the app loads `http://localhost:3123` and points the QR code at this Mac's Wi‑Fi address):
+
+```bash
+npm run dev -- -p 3123
+```
+
+```bash
+npm run electron:dev
+```
+
+**Release a new app version:**
+
+1. Bump `version` in `package.json`.
+2. Build the universal DMG (written to `release/EarSync.dmg`, ad-hoc signed):
+   ```bash
+   npm run electron:dist
+   ```
+3. Publish it as a GitHub release, keeping the file name `EarSync.dmg` so the website's download link keeps working:
+   ```bash
+   gh release create v2.0.0 release/EarSync.dmg --title "EarSync for Mac 2.0.0"
+   ```
+
+Things to know:
+- It captures everything the computer plays, including notification sounds.
+- The Mac always plays the sound too.
+- DRM streams (e.g. Netflix in Safari) may come through silent. Not tested yet.
 
 ## Low‑latency design
 
@@ -53,7 +90,7 @@ Stream a Chrome tab's audio (e.g. Netflix) from your Mac to 2–3 iPhones on the
 
 **Phones on different networks / mobile data.** Only STUN is configured, which is fine on the same LAN. Across networks (mobile data, guest Wi‑Fi with client isolation, corporate Wi‑Fi), a direct P2P path often can't be found, and the phone will sit at "Reconnecting". Put everyone on the same normal Wi‑Fi. If you really need it, add a TURN server to `ICE_SERVERS` in `src/lib/config.ts` (that's usually a paid service and adds latency).
 
-**"Tap again to play" / no sound until tapping (Safari autoplay).** iOS only allows audio after a tap. The page plays inside the "Tap to listen" gesture, but if Safari still blocks it, tap the **Tap again** button. Check that the ring/silent switch isn't the problem: SyncEar uses a media element, so the silent switch should *not* mute it. Also check the volume buttons and that the earphones are fully plugged in.
+**"Tap again to play" / no sound until tapping (Safari autoplay).** iOS only allows audio after a tap. The page plays inside the "Tap to listen" gesture, but if Safari still blocks it, tap the **Tap again** button. Check that the ring/silent switch isn't the problem: EarSync uses a media element, so the silent switch should *not* mute it. Also check the volume buttons and that the earphones are fully plugged in.
 
 **Volume slider missing on iPhone.** iOS ignores page volume control. Use the hardware volume buttons. Mute works.
 

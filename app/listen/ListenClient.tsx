@@ -1,5 +1,6 @@
 "use client";
 
+import { Brand } from "../Brand";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { ListenerSession, type ListenSnapshot, type ListenStatus } from "@/lib/listener-session";
@@ -104,7 +105,8 @@ export default function ListenClient() {
       <audio ref={audioRef} autoPlay playsInline />
 
       <h1>
-        <span className={`dot ${status === "listening" ? "on" : ""}`} /> SyncEar
+        <Brand />
+        <span className={`dot ${status === "listening" ? "on" : ""}`} />
       </h1>
 
       {!active ? (
